@@ -1,6 +1,5 @@
 fx_version 'cerulean'
 game 'gta5'
-dependency 'kora_lib'
 lua54 'yes'
 
 files {
@@ -9,7 +8,7 @@ files {
 
 name 'kora_metaldetecting'
 author 'Kora'
-version '0.2.2'
+version '1.0.0'
 description 'Kora metal detecting with kora_lib minigames and kora_skills progression'
 
 dependencies {
