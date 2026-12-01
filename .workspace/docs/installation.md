@@ -66,4 +66,3 @@ Used but not declared as dependencies: `kora_target` (the shop ped target, `addE
 
 ## Testing
 
-`tests/checklist-activities.feature` holds manual QA scenarios for `kora_qa` (registered with `qa_feature` in `fxmanifest.lua`).
