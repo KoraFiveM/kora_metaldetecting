@@ -11,7 +11,7 @@
 
 Kora metal detecting with kora_lib minigames and kora_skills progression.
 
-Full documentation: see [docs/](docs/index.md).
+Full documentation: see [.workspace/docs/](.workspace/docs/index.md).
 
 ## Install
 
