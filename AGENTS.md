@@ -1,6 +1,6 @@
 # kora_metaldetecting agent guide
 
-`kora_metaldetecting` is a Kora metal detecting activity: players buy a detector from a shop ped, search suitable ground with a `kora_lib` skillbar minigame, wash clumps and sell finds, with progression through `kora_skills`. Layout: `fxmanifest.lua`, `shared/config.lua` (config and validation), `server/main.lua` (authority: detecting, loot, purchase, sale, wash, shop ped), `client/main.lua` (detector loop, wash), `client/catalog.lua` (`/metaldetectcatalog`), `client/shop.lua` (shop app and ped target) `.workspace/qa/` (kora_qa feature files) and `.workspace/docs/` (docs).
+`kora_metaldetecting` is a Kora metal detecting activity: players buy a detector from a shop ped, search suitable ground with a `kora_lib` skillbar minigame, wash clumps and sell finds, with progression through `kora_skills`. Layout: `fxmanifest.lua`, `shared/config.lua` (config and validation), `server/main.lua` (authority: detecting, loot, purchase, sale, wash, shop ped), `client/main.lua` (detector loop, wash), `client/catalog.lua` (`/metaldetectcatalog`), `client/shop.lua` (shop app and ped target) and `.workspace/docs/` (docs).
 
 ## Documentation
 
