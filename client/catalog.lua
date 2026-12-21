@@ -25,7 +25,9 @@ local function sortedLootEntries()
     for i = 1, #Config.Loot.items do
         entries[i] = Config.Loot.items[i]
     end
-    table.sort(entries, function(a, b) return a.level < b.level end)
+    table.sort(entries, function(a, b)
+        return a.level < b.level
+    end)
     return entries
 end
 
@@ -39,8 +41,7 @@ local function buildLootItems(level)
         local sellPrice = Config.Loot.sellValues[entry.item]
 
         local descriptionParts = {
-            unlocked
-                and Kora.lang('Catalog.unlocked_at_level', entry.level)
+            unlocked and Kora.lang('Catalog.unlocked_at_level', entry.level)
                 or Kora.lang('Catalog.locked_requires_level', entry.level),
             Kora.lang('Catalog.xp_per_find', entry.xp),
         }
@@ -72,8 +73,8 @@ local function buildDetectorView(level, maxLevel)
                 {
                     type = 'stats',
                     items = {
-                        { label = Kora.lang('Ui.your_level'), value = level,    icon = 'Star' },
-                        { label = Kora.lang('Ui.max_level'),  value = maxLevel, icon = 'Trophy' },
+                        { label = Kora.lang('Ui.your_level'), value = level, icon = 'Star' },
+                        { label = Kora.lang('Ui.max_level'), value = maxLevel, icon = 'Trophy' },
                     },
                 },
                 {
@@ -105,7 +106,9 @@ Kora.nui.registerApp({
 })
 
 local function openMetalDetectingCatalog()
-    if Kora.nui.isAppOpen(appId) then return end
+    if Kora.nui.isAppOpen(appId) then
+        return
+    end
 
     Kora.nui.updateApp(appId, { navigation = buildNavigation() })
     Kora.nui.openApp(appId)

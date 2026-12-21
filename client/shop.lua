@@ -18,7 +18,9 @@ local function sellableItems()
     local sellable = {}
     for _, entry in ipairs(Config.Loot.items) do
         local price = Config.Loot.sellValues[entry.item]
-        if price then sellable[#sellable + 1] = { item = entry.item, price = price } end
+        if price then
+            sellable[#sellable + 1] = { item = entry.item, price = price }
+        end
     end
     return sellable
 end
@@ -72,8 +74,12 @@ local function buildSellItems()
     local items = {}
     for _, entry in ipairs(sellableItems()) do
         -- kora_inventory's client exports may not be ready at load; the list is rebuilt on shop open
-        local ok, owned = pcall(function() return exports.kora_inventory:HasItem(entry.item) end)
-        if not ok then owned = false end
+        local ok, owned = pcall(function()
+            return exports.kora_inventory:HasItem(entry.item)
+        end)
+        if not ok then
+            owned = false
+        end
         local definition = itemDef(entry.item)
         local label = definition and definition.label or entry.item
         if owned then
@@ -159,27 +165,36 @@ Kora.nui.registerApp({
         if actionId == 'sell-item' then
             local item = context.itemId
             local amount = math.floor(tonumber(context.value and context.value.amount) or 0)
-            if not item or amount < 1 then return end
+            if not item or amount < 1 then
+                return
+            end
 
             Kora.events.trigger('kora_metaldetecting:server:soldLoot', shopIndex, item, amount)
             local definition = itemDef(item)
             return {
                 update = { navigation = buildNavigation() },
-                notice = { tone = 'success', message = Kora.lang('Shop.selling', amount, definition and definition.label or item) },
+                notice = {
+                    tone = 'success',
+                    message = Kora.lang('Shop.selling', amount, definition and definition.label or item),
+                },
             }
         end
     end,
 })
 
 function OpenMetalDetectingShop(shopIndex)
-    if Kora.nui.isAppOpen(appId) then return end
+    if Kora.nui.isAppOpen(appId) then
+        return
+    end
 
     Kora.nui.updateApp(appId, { navigation = buildNavigation() })
     Kora.nui.openApp(appId, { data = { shopIndex = shopIndex } })
 end
 
 RegisterNetEvent('QBCore:Client:OnPlayerUnload', function()
-    if Kora.nui.isAppOpen(appId) then Kora.nui.closeApp(appId) end
+    if Kora.nui.isAppOpen(appId) then
+        Kora.nui.closeApp(appId)
+    end
 end)
 
 -- Shop ped: created by the server; its definition arrives in an entity
@@ -192,14 +207,18 @@ local function applyFallbackSkin(ped, skin)
     for key, entry in pairs(type(skin.components) == 'table' and skin.components or {}) do
         local id, drawable, texture = tonumber(key), tonumber(entry.d), tonumber(entry.t) or 0
         if id and drawable and drawable >= 0 and drawable < GetNumberOfPedDrawableVariations(ped, id) then
-            if texture < 0 or texture >= GetNumberOfPedTextureVariations(ped, id, drawable) then texture = 0 end
+            if texture < 0 or texture >= GetNumberOfPedTextureVariations(ped, id, drawable) then
+                texture = 0
+            end
             SetPedComponentVariation(ped, id, drawable, texture, 0)
         end
     end
     for key, entry in pairs(type(skin.props) == 'table' and skin.props or {}) do
         local id, drawable, texture = tonumber(key), tonumber(entry.d), tonumber(entry.t) or 0
         if id and drawable and drawable >= 0 and drawable < GetNumberOfPedPropDrawableVariations(ped, id) then
-            if texture < 0 or texture >= GetNumberOfPedPropTextureVariations(ped, id, drawable) then texture = 0 end
+            if texture < 0 or texture >= GetNumberOfPedPropTextureVariations(ped, id, drawable) then
+                texture = 0
+            end
             SetPedPropIndex(ped, id, drawable, texture, true)
         elseif id then
             ClearPedProp(ped, id)
@@ -208,10 +227,16 @@ local function applyFallbackSkin(ped, skin)
 end
 
 local function dressPed(ped, data)
-    if type(data.outfit) ~= 'table' then return end
+    if type(data.outfit) ~= 'table' then
+        return
+    end
     if GetResourceState('kora_clothing') == 'started' then
-        local ok, applied = pcall(function() return Kora.bridge.applyAppearanceToPed(ped, data.model, data.outfit) end)
-        if ok and applied == true then return end
+        local ok, applied = pcall(function()
+            return Kora.bridge.applyAppearanceToPed(ped, data.model, data.outfit)
+        end)
+        if ok and applied == true then
+            return
+        end
     end
     applyFallbackSkin(ped, data.outfit)
 end
@@ -219,15 +244,23 @@ end
 local function removeShopTarget(state)
     local entity, targetId = state.targetEntity, state.targetId
     state.targetId, state.targetEntity = nil, nil
-    if entity and targetId then pcall(exports.kora_target.removeEntity, exports.kora_target, entity, targetId) end
+    if entity and targetId then
+        pcall(exports.kora_target.removeEntity, exports.kora_target, entity, targetId)
+    end
 end
 
 local function setupShopPed(index)
     local state = shopStates[index]
-    if not state or not state.inside or not state.data or not state.entity then return end
+    if not state or not state.inside or not state.data or not state.entity then
+        return
+    end
     local entity = state.entity
-    if not DoesEntityExist(entity) then return end
-    if state.targetEntity == entity then return end
+    if not DoesEntityExist(entity) then
+        return
+    end
+    if state.targetEntity == entity then
+        return
+    end
     removeShopTarget(state)
 
     if state.dressed ~= entity then
@@ -243,7 +276,13 @@ local function setupShopPed(index)
 
     local target = state.data.target or {}
     local ok, id = pcall(exports.kora_target.addEntity, exports.kora_target, entity, {
-        { label = target.label or 'Open Metal Detector Shop', icon = target.icon or 'Store', onSelect = function() OpenMetalDetectingShop(index) end },
+        {
+            label = target.label or 'Open Metal Detector Shop',
+            icon = target.icon or 'Store',
+            onSelect = function()
+                OpenMetalDetectingShop(index)
+            end,
+        },
     })
     if ok and id then
         state.targetId, state.targetEntity = id, entity
@@ -258,7 +297,9 @@ for index, shop in ipairs(Config.Selling.shop) do
         radius = tonumber(shop.spawnDistance) or 50.0,
         onEnter = function()
             state.inside = true
-            CreateThread(function() setupShopPed(index) end)
+            CreateThread(function()
+                setupShopPed(index)
+            end)
         end,
         onExit = function()
             state.inside = false
@@ -269,10 +310,14 @@ end
 
 Kora.state.onChange(SHOP_PED_KEY, nil, function(change)
     local data = change.value
-    if type(data) ~= 'table' then return end
+    if type(data) ~= 'table' then
+        return
+    end
     local index = tonumber(data.shopIndex)
     local state = index and shopStates[index]
-    if not state then return end
+    if not state then
+        return
+    end
 
     CreateThread(function()
         local entity, waited = change.entity, 0
@@ -281,18 +326,26 @@ Kora.state.onChange(SHOP_PED_KEY, nil, function(change)
             waited = waited + 100
             entity = GetEntityFromStateBagName(change.bagName)
         end
-        if not entity or entity == 0 or not DoesEntityExist(entity) then return end
-        if state.entity ~= entity then removeShopTarget(state) end
+        if not entity or entity == 0 or not DoesEntityExist(entity) then
+            return
+        end
+        if state.entity ~= entity then
+            removeShopTarget(state)
+        end
         state.entity, state.data = entity, data
         setupShopPed(index)
     end)
 end)
 
 local function clearShopTargets()
-    for _, state in pairs(shopStates) do removeShopTarget(state) end
+    for _, state in pairs(shopStates) do
+        removeShopTarget(state)
+    end
 end
 
 AddEventHandler('onClientResourceStop', function(resource)
-    if resource == GetCurrentResourceName() then clearShopTargets() end
+    if resource == GetCurrentResourceName() then
+        clearShopTargets()
+    end
 end)
 RegisterNetEvent('QBCore:Client:OnPlayerUnload', clearShopTargets)
